@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Diákcsoport Véletlenesítő</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2em auto; background: #f9f9f9; padding: 2em; border-radius: 8px; }
+    textarea, input, button { width: 100%; margin-bottom: 1em; }
+    textarea { height: 80px; }
+    .eredmeny { background: #fff; padding: 1em; border-radius: 6px; min-height: 2em;}
+    h2 { margin-top: 2em; }
+    .csoport { margin-bottom: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Diákcsoport Véletlenesítő</h1>
+  <label for="nevek">Írd be a neveket (egy sor = egy diák):</label>
+  <textarea id="nevek" placeholder="pl. Kovács Anna&#10;Nagy Péter&#10;Szabó Zoltán"></textarea>
+
+  <button onclick="veletlenSorrend()">1. Véletlen sorrend</button>
+  <div class="eredmeny" id="eredmeny1"></div>
+
+  <h2>2. Véletlen csoportbontás</h2>
+  <label for="csoportmeret">Csoportok létszáma:</label>
+  <input type="number" id="csoportmeret" min="2" placeholder="pl. 3">
+  <button onclick="veletlenCsoportok()">Csoportbontás</button>
+  <div class="eredmeny" id="eredmeny2"></div>
+
+  <h2>3. Egy tanuló kisorsolása</h2>
+  <button onclick="egyDiak()">Sorsolás</button>
+  <div class="eredmeny" id="eredmeny3"></div>
+
+  <script>
+    function nevekBetolt() {
+      return document.getElementById("nevek").value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+    }
+
+    function kever(tomb) {
+      // Fisher-Yates algoritmus
+      for (let i = tomb.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [tomb[i], tomb[j]] = [tomb[j], tomb[i]];
+      }
+    }
+
+    function veletlenSorrend() {
+      let nevek = nevekBetolt();
+      if (nevek.length === 0) {
+        document.getElementById("eredmeny1").innerText = "Adj meg legalább egy nevet!";
+        return;
+      }
+      kever(nevek);
+      document.getElementById("eredmeny1").innerText = nevek.join('\n');
+    }
+
+    function veletlenCsoportok() {
+      let nevek = nevekBetolt();
+      let csoportMeret = parseInt(document.getElementById("csoportmeret").value, 10);
+      if (nevek.length === 0 || isNaN(csoportMeret) || csoportMeret < 2) {
+        document.getElementById("eredmeny2").innerText = "Érvényes neveket és csoportméretet adj meg (min. 2)!"; 
+        return;
+      }
+      kever(nevek);
+      let eredm = "";
+      for (let i = 0; i < nevek.length; i += csoportMeret) {
+        eredm += `<div class="csoport"><b>Csoport ${Math.floor(i/csoportMeret)+1}:</b><br>${nevek.slice(i, i+csoportMeret).join('<br>')}</div>`;
+      }
+      document.getElementById("eredmeny2").innerHTML = eredm;
+    }
+
+    function egyDiak() {
+      let nevek = nevekBetolt();
+      if (nevek.length === 0) {
+        document.getElementById("eredmeny3").innerText = "Előbb add meg a neveket!";
+        return;
+      }
+      let index = Math.floor(Math.random() * nevek.length);
+      document.getElementById("eredmeny3").innerHTML = `<b>${nevek[index]}</b>`;
+    }
+  </script>
+</body>
+</html>
